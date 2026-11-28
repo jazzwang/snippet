@@ -23,7 +23,7 @@
 
 是的，Pi 支援指定 Pre-tool 的功能，它是透過「動態上下文（Dynamic Context）」與「延伸模組（Extensions）」架構來實現的。
 
-雖然 Pi 為了保持核心極簡（Minimal Core），本身不硬編碼（Hardcode）複雜的工具攔截邏輯，但它把這項能力作為「原语（Primitives）」開放出來：
+雖然 Pi 為了保持核心極簡（Minimal Core），本身不硬編碼（Hardcode）複雜的工具攔截邏輯，但它把這項能力作為「原語（Primitives）」開放出來：
 
 ### Pi 實現 Pre-tool 指令的方式
 

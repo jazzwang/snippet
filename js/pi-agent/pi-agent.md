@@ -620,3 +620,41 @@ Pi now uses Default through OpenCode Console.
 
 Run pi to start.
 ```
+
+## 2026-11-27
+
+- 修改 `.pi/agent/models.json` 的設定
+  - 移除 `contextWindow` 限制
+  - 將 Model Name 改成全部小寫
+  - 新增 Gemma 4 E4B 模型
+```diff
+--- js/pi-agent/models.json     2026-11-04 16:55:48.785766300 +0800
++++ /c/Users/jazzw/.pi/agent/models.json        2026-11-27 16:52:20.054900000 +0800
+@@ -6,15 +6,17 @@
+       "api": "openai-completions",
+       "models": [
+         {
+-          "id": "unsloth/Qwen3.5-9B",
+-          "name": "unsloth/Qwen3.5-9B",
+-          "contextWindow": 49152
++          "id": "unsloth/qwen3.5-9b",
++          "name": "unsloth/qwen3.5-9b"
+         },
+         {
+-          "id": "Ornith-1.5-9B",
+-          "name": "Ornith-1.5-9B",
+-          "contextWindow": 49152
+-        }
++          "id": "ornith-1.5-9b",
++          "name": "ornith-1.5-9b"
++        },
++        {
++          "id": "gemma-4-e4b",
++          "name": "gemma-4-e4b"
++       }
+       ]
+     }
+   }
+```
+- 結果感覺 Qwen 3.5 9B 好像變囉唆而且容易出錯（用更多 context）
+  - #TODO 待觀察跟調整到更好的設定
