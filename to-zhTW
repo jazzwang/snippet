@@ -11,4 +11,9 @@ else
   OFILE=$2
 fi
 
-pi -p "請將 \"${IFILE}\" 逐段翻譯成繁體中文(採台灣技術用語)，不要濃縮成摘要，避免簡體字，並將結果存成 \"${OFILE}\"."
+echo "-----"
+echo "Input:  ${IFILE}"
+echo "Output: ${OFILE}"
+echo "-----"
+
+pi -p "請先評估 \"${IFILE}\" 是否需要切個多個 chunk. 然後逐段翻譯成繁體中文(採台灣技術用語)，不要濃縮成摘要，避免簡體字，並將最後結果存成 \"${OFILE}\"."
