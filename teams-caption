@@ -1,0 +1,49 @@
+#!/bin/bash
+
+function from_epoch() {
+    timestamp=$1
+    if [ ${#timestamp} -gt 10 ]; then
+	epoch="${timestamp:0:10}"
+    else
+        epoch="$timestamp"
+    fi
+
+    date -d "@${epoch}" +"%Y-%m-%d_%H%M"
+}
+
+# Converts log file to JSON format
+function clean-caption-log() {
+    local log_file="$1"
+    cat "$log_file" | grep '"Name"' | sed 's#^.* {#{#' > "${log_file%.log}.json"
+}
+
+# Summarizes transcript using Gemini API
+function meeting-summary() {
+    local transcript_file="$1"
+    pi "could you summarize this transcript using markdown syntax? in 3 sections: (A) Overall Summary, Takeaways and Chapters (B) Detailed summary based on different attendees (C) Action items. capture as much detail as possible. use bullet points. use markdown checkbox syntax for action items. Thanks."
+    touch "$transcript_file"
+}
+
+# Main function to process caption logs
+function caption-log() {
+  local log_file="$1"
+  local epoch=$(echo "$log_file" | grep -oE '[0-9]+')
+  local prefix="from_epoch $epoch"
+  touch "$log_file"
+  mv "$log_file" "${prefix}_${log_file}"
+  clean-caption-log "${prefix}_${log_file}"
+  meeting-summary "${prefix}_${log_file%.log}.json"
+}
+
+caption-summary() {
+    local log_files
+    log_files=$(ls *.log 2>/dev/null | grep -v "^2")
+    for log_file in $log_files; do
+      caption-log "$log_file"
+    done
+}
+
+# =============================================================================
+# Main entry point
+# =============================================================================
+caption-summary "$@"
