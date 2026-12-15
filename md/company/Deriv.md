@@ -205,45 +205,24 @@ Deriv集團在技術規劃中明確指出，未來正朝向構建由多個高度
 - [Applied AI: Fraud Detection and Algorithmic Trading in Finance | Study.com](https://study.com/academy/lesson/applied-ai-fraud-detection-and-algorithmic-trading-in-finance.html)
 - [Machine Learning in Finance: Risk Management and Fraud Detection | by Iqra Maqbool](https://medium.com/@iqrawww25/machine-learning-in-finance-risk-management-and-fraud-detection-dfbbbecb2f4f)
 
-- [
-在新視窗中開啟](https://www.startuphub.ai/startups/deriv/alternatives)
-- [
-在新視窗中開啟](https://www.forexbrokers.com/guides/forex-trading-apps)
-- [
-在新視窗中開啟](https://fintechmagazine.com/articles/top-10-cryptocurrency-trading-platforms)
-- [
-在新視窗中開啟](https://liquidityfinder.com/insight/crypto/the12-best-crypto-derivatives-exchanges)
-- [
-在新視窗中開啟](https://www.coursera.org/courses?query=algorithmic%20trading)
-- [
-在新視窗中開啟](https://pmc.ncbi.nlm.nih.gov/articles/PMC10770565/)
-- [
-在新視窗中開啟](https://www.cleveroad.com/blog/machine-learning-fintech/)
-- [
-在新視窗中開啟](https://www.usajobs.gov/job/872379500)
-- [
-在新視窗中開啟](https://obang.law/derivatives-exchange/)
-- [
-在新視窗中開啟](https://goodmoneyguide.com/trading/index-brokers/)
-- [
-在新視窗中開啟](https://tdbank.jobs/boston-ma/applied-machine-learning-scientist-ii-aiml-fraudrisk-genai-agentic-ai/323A9FF75D4B4AF582EC5FDD2D644FD9/job/?vs=25&utm_source=RR%20RSS%20Feed-DE&utm_medium=Other&utm_campaign=RR%20RSS%20Feed)
-- [
-在新視窗中開啟](https://insightglobal.com/blog/ai-in-financial-risk-management/)
-- [
-在新視窗中開啟](https://support.thinkmarkets.com/hc/en-gb/articles/40415614357009-What-is-synthetic-index-trading)
-- [
-在新視窗中開啟](https://www.cis.upenn.edu/~mkearns/papers/rlexec.pdf)
-- [
-在新視窗中開啟](https://arxiv.org/html/2511.00190v1)
-- [
-在新視窗中開啟](https://medium.com/@maticztechnologies/the-hidden-latency-problem-breaking-prediction-market-platforms-and-how-to-fix-it-f6198a739a87)
-- [
-在新視窗中開啟](https://b2broker.com/news/low-latency-execution-trading-infrastructure/)
-- [
-在新視窗中開啟](https://www.stonex.com/en-us/business/financial-glossary/arbitrage/)
-- [
-在新視窗中開啟](https://fmsb.com/wp-content/uploads/2025/04/monitoring-ficc-markets-and-the-impact-of-machine-learning.pdf)
-- [
-在新視窗中開啟](https://liquidityfinder.com/post/bot-vs-brain-ai-in-trading-95dd5f07)
-- [
-在新視窗中開啟](https://liquidityfinder.com/insight/technology/ai-for-trading-2025-complete-guide)
+- [Other References](https://www.startuphub.ai/startups/deriv/alternatives)
+- [Other References](https://www.forexbrokers.com/guides/forex-trading-apps)
+- [Other References](https://fintechmagazine.com/articles/top-10-cryptocurrency-trading-platforms)
+- [Other References](https://liquidityfinder.com/insight/crypto/the12-best-crypto-derivatives-exchanges)
+- [Other References](https://www.coursera.org/courses?query=algorithmic%20trading)
+- [Other References](https://pmc.ncbi.nlm.nih.gov/articles/PMC10770565/)
+- [Other References](https://www.cleveroad.com/blog/machine-learning-fintech/)
+- [Other References](https://www.usajobs.gov/job/872379500)
+- [Other References](https://obang.law/derivatives-exchange/)
+- [Other References](https://goodmoneyguide.com/trading/index-brokers/)
+- [Other References](https://tdbank.jobs/boston-ma/applied-machine-learning-scientist-ii-aiml-fraudrisk-genai-agentic-ai/323A9FF75D4B4AF582EC5FDD2D644FD9/job/?vs=25&utm_source=RR%20RSS%20Feed-DE&utm_medium=Other&utm_campaign=RR%20RSS%20Feed)
+- [Other References](https://insightglobal.com/blog/ai-in-financial-risk-management/)
+- [Other References](https://support.thinkmarkets.com/hc/en-gb/articles/40415614357009-What-is-synthetic-index-trading)
+- [Other References](https://www.cis.upenn.edu/~mkearns/papers/rlexec.pdf)
+- [Other References](https://arxiv.org/html/2511.00190v1)
+- [Other References](https://medium.com/@maticztechnologies/the-hidden-latency-problem-breaking-prediction-market-platforms-and-how-to-fix-it-f6198a739a87)
+- [Other References](https://b2broker.com/news/low-latency-execution-trading-infrastructure/)
+- [Other References](https://www.stonex.com/en-us/business/financial-glossary/arbitrage/)
+- [Other References](https://fmsb.com/wp-content/uploads/2025/04/monitoring-ficc-markets-and-the-impact-of-machine-learning.pdf)
+- [Other References](https://liquidityfinder.com/post/bot-vs-brain-ai-in-trading-95dd5f07)
+- [Other References](https://liquidityfinder.com/insight/technology/ai-for-trading-2025-complete-guide)
