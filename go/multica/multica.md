@@ -1,3 +1,15 @@
+> [!NOTE]
+> run bash("date -I"). 根據 "https://github.com/multica-ai/multica https://multica.ai/docs" 內容，用繁體中文（台灣技術用詞）撰寫一篇技術報告，含 step-by-step 安裝、測試、驗證步驟，存成 "go/multica/multica.md" .
+
+```
+Date:       2026/12/8 下午10:02:25
+Models:     llama.cpp/unsloth/qwen3.5-9b
+Messages:   1 user, 7 assistant, 9 tool results
+Tool Calls: 9
+Tokens:     ↑30k ↓4.9k R103k
+Cost:       $0.000
+```
+
 ## Multica 技術報告
 
 > **版本：** v0.3.5+  
@@ -566,6 +578,16 @@ Multica 使用 Apache License 2.0，可自由自託管、修改和分發。完�
 *報告完*
 
 > [!NOTE]
+> run bash("date -I"). 請使用 source_check 與 web_search tool 幫我驗證 "go/multica/multica.md" 的內容是否有佐證資料？請將查證結果與參考網址整理後，附加到 "go/multica/multica_source-check.md". run bash("echo go/multica/multica_source-check.pi-session.html ").
+
+```
+Date:       2026/12/8 下午10:09:48
+Models:     llama.cpp/unsloth/qwen3.5-9b
+Messages:   1 user, 15 assistant, 21 tool results
+Tool Calls: 21
+Tokens:     ↑27k ↓5.6k R340k
+Cost:       $0.000
+```
 
 ## Multica 技術報告查證結果
 
@@ -882,3 +904,37 @@ make selfhost
 **總體評價：** `go/multica/multica.md` 文件內容與官方文件高度一致，主要聲稱皆有可靠的官方佐證資料。
 
 *查證完*
+
+## 2026-12-17 實測
+
+- 環境：Github Codespace
+- 安裝：
+```bash
+@jazzwang ➜ /workspaces/codespaces-blank (main) $ curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash -s -- --with-server 
+
+✓ Multica CLI is up to date (0.16.1)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ✓ Multica server is running and CLI is ready!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Frontend:  http://localhost:3000
+  Backend:   http://localhost:8080
+  Server at: /home/codespace/.multica/server
+
+  Next: configure your CLI to connect
+
+     multica setup self-host   # Configure + authenticate + start daemon
+
+  Login: configure RESEND_API_KEY in .env for email codes,
+  or read the generated code from backend logs when Resend is unset.
+
+  To stop all services:
+     curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash -s -- --stop
+
+@jazzwang ➜ /workspaces/codespaces-blank (main) $ docker ps -a
+CONTAINER ID   IMAGE                                       COMMAND                  CREATED          STATUS                   PORTS                      NAMES
+3e3793c42f3a   ghcr.io/multica-ai/multica-web:latest       "docker-entrypoint.s…"   12 minutes ago   Up 49 seconds            127.0.0.1:3000->3000/tcp   multica-frontend-1
+c6d54a3241ad   ghcr.io/multica-ai/multica-backend:latest   "./entrypoint.sh"        12 minutes ago   Up 49 seconds            127.0.0.1:8080->8080/tcp   multica-backend-1
+fa97cd584a80   pgvector/pgvector:pg17                      "docker-entrypoint.s…"   12 minutes ago   Up 3 minutes (healthy)   5432/tcp                   multica-postgres-1
+```
