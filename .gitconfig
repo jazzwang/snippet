@@ -1,0 +1,43 @@
+[user]
+
+  name = jazzwang
+
+[alias]
+
+  st  = status
+  ci  = commit -a
+  br  = branch -avv
+  co  = checkout
+  df  = diff
+  # http://stackoverflow.com/questions/2851918/how-to-get-change-history-for-a-specific-file-in-git-repository
+  lg  = log -p -U0 --pretty=format:%ai
+  in  = !git pull -v && git svn fetch
+  out = !git svn dcommit && git push
+  rb  = rebase
+  gi  = "!gi() { curl -sL https://www.toptal.com/developers/gitignore/api/$@ ;}; gi"
+  # purge remote branch 
+  fp  = fetch -p
+
+  unstage = reset --
+  uncommit = reset --soft HEAD^
+
+[push]
+
+  default = matching
+
+[color]
+
+  ui = true
+
+[branch]  
+  # http://ihower.tw/blog/archives/3843
+  autosetuprebase = always
+
+[pull]
+  rebase = true
+
+[init]
+  defaultBranch = main
+
+[core]
+  symlinks = true
