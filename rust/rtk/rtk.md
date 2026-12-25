@@ -604,7 +604,7 @@ sequenceDiagram
     Agent->>LLM: 傳遞壓縮上下文
     LLM-->>Agent: 返回回應
     
-    note right: Token 節省 60-90%
+    Note right of Agent: Token 節省 60-90%
 ```
 
 *本報告最後更新：2026-12-25*
