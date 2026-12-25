@@ -12,7 +12,7 @@ Cost:       $0.152
 
 ## 基於 AI Agent 的原始碼逆向工程與跨語言移植框架 (Source Code Reverse Engineering & Language Porting Agents)
 
-> **當前系統時間**：2026-12-23  
+> **當前系統時間**：2026-12-23
 > **核心主題**：借鑒 `morluto/rea` 的「工具整合＋證據驅動＋乾淨室重構（Clean-room Reimagine）」架構，探討在**已有程式原始碼（Source-available）** 情境下，如何透過 AI Agent Skill、MCP 工具鏈與多代理框架，對既有專案進行深層逆向架構理解，並改寫為另一種程式語言實作。
 
 ### 1. 核心概念演進：從 `morluto/rea` 到原始碼逆向移植
@@ -30,21 +30,21 @@ Cost:       $0.152
 * **全域相依性與隱性狀態**：專案級別的常數、全域單例模式、隱性資料型別轉換，如果缺乏全域 AST/符號依賴分析，將導致執行期詭異缺陷。
 
 因此，**原始碼逆向工程移植（Source-to-Source Reverse Engineering & Porting）** 追求的是：
-**「解析原始碼結構 $\rightarrow$ 提煉架構規格與行為邊界（Specification Extraction） $\rightarrow$ 在目標語言中進行慣用化乾淨室重新實作（Idiomatic Re-implementation） $\rightarrow$ 差分驗證（Differential Testing）」**。
+**「解析原始碼結構 → 提煉架構規格與行為邊界（Specification Extraction） → 在目標語言中進行慣用化乾淨室重新實作（Idiomatic Re-implementation） → 差分驗證（Differential Testing）」**。
 
 ```mermaid
-flowchart LR
-    subgraph Phase1 [階段一：逆向工程 (Reverse Engineering)]
+flowchart TD
+    subgraph Phase1 ["階段一：逆向工程 (Reverse Engineering)"]
         A[既有原始碼 Codebase] --> B[AST / LSP / Call Graph 解析]
         B --> C[行為與資料流規格提煉 Specification]
     end
 
-    subgraph Phase2 [階段二：慣用重構 (Idiomatic Porting)]
+    subgraph Phase2 ["階段二：慣用重構 (Idiomatic Porting)"]
         C --> D[目標語言架構規劃]
         D --> E[目標語言代碼生成]
     end
 
-    subgraph Phase3 [階段三：差分驗證 (Differential Verification)]
+    subgraph Phase3 ["階段三：差分驗證 (Differential Verification)"]
         E --> F[目標編譯器 / Linter 檢查]
         F --> G[差分測試: 同一輸入比較輸出]
         G -- 失敗迴圈回饋修復 --> E
@@ -100,19 +100,19 @@ graph TB
         SRC[既有原始碼儲存庫 Source Repo] --> MCP_AST[AST / Treesitter MCP Server]
         SRC --> MCP_LSP[Language Server Protocol MCP]
         MCP_AST & MCP_LSP --> RE_AGENT[逆向工程代理 RE Analyst Agent]
-        RE_AGENT --> LEDGER[(證據帳本 Evidence Ledger & Spec)]
+        RE_AGENT --> LEDGER[("證據帳本 Evidence Ledger & Spec")]
     end
 
     subgraph "中介表示 (Intermediate Representation)"
         LEDGER --> SPEC[模組行為規格書 Module Behavioral Spec]
         LEDGER --> TYPE_MAP[型別映射與生命週期圖 Type & Lifetime Map]
-        LEDGER --> TEST_CASES[跨語言測試案例 (Golden Vectors)]
+        LEDGER --> TEST_CASES["跨語言測試案例 (Golden Vectors)"]
     end
 
     subgraph "目標生成與自我修復 (Target Porting & Self-Correction)"
         SPEC & TYPE_MAP --> PORT_AGENT[目標語言工程師 Porting Agent]
         PORT_AGENT --> TARGET_SRC[目標程式碼 Target Code]
-        TARGET_SRC --> COMPILER[目標編譯器 / Linter (e.g., cargo check / pyright)]
+        TARGET_SRC --> COMPILER["目標編譯器 / Linter (e.g., cargo check / pyright)"]
         COMPILER -- 診斷錯誤日誌 --> FIX_AGENT[語法修復代理 Syntax Fixer]
         FIX_AGENT --> TARGET_SRC
     end
@@ -142,11 +142,11 @@ sequenceDiagram
     Orchestrator->>RE: 建立全域呼叫圖與模組拓撲相依關係
     RE->>RE: 逆向提煉資料結構、介面規格與業務邊界邏輯
     RE-->>Orchestrator: 輸出 Module Spec & Golden Test I/O 集合
-    
+
     loop 依拓撲順序由底層向上模組逐一轉譯
         Orchestrator->>Port: 提供原始碼片段 + 規格 + 目標語言慣用法規則
         Port->>Port: 生成慣用目標語言程式碼 (Idiomatic Target Code)
-        
+
         loop 編譯自癒迴圈 (Compiler-in-the-Loop)
             Port->>Compiler: 呼叫編譯與型別檢查 (cargo check / go build)
             Compiler-->>Port: 回傳診斷訊息 (編譯錯誤 / 借用檢查失敗)
@@ -224,7 +224,7 @@ description: 針對現有程式原始碼進行逆向工程、規格抽取，並�
 
 #### 第三階段：分層慣用改寫 (Layered Idiomatic Porting)
 1. 依照拓撲順序由底層開始改寫。
-2. 進行目標語言的最佳實踐映射（例如：C 語言指標 $\rightarrow$ Rust 智慧指標 / Option 型別；Python 異常 $\rightarrow$ Go 多傳回值錯誤處理）。
+2. 進行目標語言的最佳實踐映射（例如：C 語言指標 → Rust 智慧指標 / Option 型別；Python 異常 → Go 多傳回值錯誤處理）。
 3. 生成目標檔案後，立即執行目標語言建置指令（如 `cargo check`、`go build`、`tsc --noEmit`）。
 4. 針對編譯報錯自我修正，直到語法與型別完全正確。
 
@@ -247,7 +247,7 @@ description: 針對現有程式原始碼進行逆向工程、規格抽取，並�
 
 類似 `morluto/rea` 透過「外部工具調度（Ghidra/JADX）＋證據留存＋Clean-room 重構」的精神，在原始碼領域的最佳對應即為 **`LakoMoor/portcode`** 與 **Anthropic 官方的 `code-migration-kit`**。
 
-在進行「已有程式原始碼的逆向與跨語言實作」時，關鍵不在於單次 Prompt 生成全部代碼，而在於建立**「AST/LSP 規格逆向抽取 $\rightarrow$ 依相依拓撲逐層轉譯 $\rightarrow$ 編譯器自我修復 $\rightarrow$ 差分測試驗證」**的封閉迴路。這種方法論能確保大型專案在更換程式語言的同時，兼顧架構乾淨度、語言慣用法以及 100% 的業務語意正確性。
+在進行「已有程式原始碼的逆向與跨語言實作」時，關鍵不在於單次 Prompt 生成全部代碼，而在於建立 **「AST/LSP 規格逆向抽取 → 依相依拓撲逐層轉譯 → 編譯器自我修復 → 差分測試驗證」** 的封閉迴路。這種方法論能確保大型專案在更換程式語言的同時，兼顧架構乾淨度、語言慣用法以及 100% 的業務語意正確性。
 
 ```
 Date:       2026/12/23 下午10:16:31
@@ -263,7 +263,7 @@ Cost:       $0.000
 
 ## 原始碼逆向工程與跨語言移植驗證報告
 
-> **系統時間**: `$(date -I)`  
+> **系統時間**: `$(date -I)`
 > **驗證目標**: 驗證 `md/genai/applications/reverse-engineering.md` 內容的佐證資料
 
 ### 驗證結果摘要
@@ -523,7 +523,7 @@ Cost:       $0.000
 
 Pi（`pi.dev`）與 OpenCode 都原生相容通用專案層路徑 `.agents/skills/<skill-name>/SKILL.md`，因此只要寫一份 Skill 就能同時在兩個 Agent 中共用，不用維護兩套設定。 [[1](https://opencode.ai/docs/skills/), [2](https://pi.dev/packages/pi-skill-deck)]
 
-Delphi（VCL / FMX）轉 **Golang + React** 的核心難點不是 Object Pascal 語法翻譯，而是**「表單（**`.dfm` / `.fmx`**）與事件處理（**`.pas`**）緊密耦合」**以及**「資料集狀態機（**`TDataSet`**、**`TClientDataSet`、`TADOQuery` / `TFDQuery`**）隱含在 UI 元件裡」**。建議用一個專用的 Skill 強制 Agent 先拆解出前後端邊界與規格，再分別落到 Go 後端與 React 前端。
+Delphi（VCL / FMX）轉 **Golang + React** 的核心難點不是 Object Pascal 語法翻譯，而是 **「表單（** `.dfm` / `.fmx` **）與事件處理（** `.pas` **）緊密耦合」** 以及 **「資料集狀態機（** `TDataSet` **、** `TClientDataSet`、`TADOQuery` / `TFDQuery` **）隱含在 UI 元件裡」**。建議用一個專用的 Skill 強制 Agent 先拆解出前後端邊界與規格，再分別落到 Go 後端與 React 前端。
 
 ### 1\. 共用 Skill 安裝位置（Pi 與 OpenCode 同步生效）
 
@@ -1096,7 +1096,7 @@ def main() -> None:
         src = root / rel
         raw = src.read_bytes()
         fmt = entry.get("format", "unknown")
-    
+
     if fmt == "binary":
         parsed = parse_binary_dfm(raw, encoding)
     elif fmt == "text":
@@ -1104,18 +1104,18 @@ def main() -> None:
     else:
         summary.append({"path": str(rel), "status": "skipped_unknown_format"})
     continue
-    
+
     target_base = out_dir / rel.with_suffix("")
     target_base.parent.mkdir(parents=True, exist_ok=True)
-    
+
     json_path = Path(f"{target_base}.dfm.json")
     utf8_path = Path(f"{target_base}.utf8.dfm")
-    
+
     json_path.write_text(json.dumps(parsed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     utf8_path.write_text("\n".join(render_utf8_dfm(parsed)) + "\n", encoding="utf-8")
-    
+
     summary.append({"path": str(rel), "json": str(json_path), "utf8_dfm": str(utf8_path), "status": "ok"})
-    
+
     print(json.dumps({"delphi_version": meta.get("delphi_version"), "data_access": meta.get("data_access"), "parsed": summary}, ensure_ascii=False, indent=2))
 
 if name == "main":
