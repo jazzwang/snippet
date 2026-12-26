@@ -63,3 +63,23 @@ Would you like help mapping out keyboard shortcuts to manage these tabs faster, 
 [20] [https://chromewebstore.google.com](https://chromewebstore.google.com/detail/sidetab-pro-vertical-tabs/fehfojhhnbfbclgpffmffigfgngbpnmj)
 [21] [https://chromewebstore.google.com](https://chromewebstore.google.com/detail/vertical-tabs-in-side-pan/akahnknmcbmgodngfjcflnaljdbhnlfo)
 [22] [https://www.reddit.com](https://www.reddit.com/r/chrome_extensions/comments/61rfck/what_is_your_favourite_new_tab_note_extension/)
+
+## 2026-12-25
+
+- 把 Google AI Search 設成「搜尋捷徑」：
+
+  ```text
+  {google:baseURL}search?q=%s&udm=50
+  ```
+
+- 把免費仔 ChatGPT 設成「搜尋捷徑」：
+
+```text
+  https://chatgpt.com/search?q=%s
+  ```
+
+- 以前也會用類似的做法來快速查 Jira Ticket
+
+  ```text
+  https://issues.apache.org/jira/browse/KAFKA-%s
+  ```
