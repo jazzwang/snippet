@@ -203,3 +203,516 @@ uv tool install graphify
 ```
 
 別再讓你的 AI 代理在黑暗中盲目摸索，透過知識圖譜為它裝上真正的「架構視角」。
+
+## 2026-12-28
+
+> [!TIP]
+> run bash("date -I"). 根據 "https://github.com/safishamsi/graphify" 內容，用繁體中文（台灣技術用詞）撰寫一篇技術報告，含 step-by-step 安裝、測試、驗證步驟. 然後用 source_check 幫我驗證內容是否有佐證資料? 請將查證結果與參考網址整理後，進行必要內容更正並將參考網址附加到輸出文件 "py/graphify/graphify-labs.md" 中.
+
+
+## Graphify 技術報告
+
+> **日期**: 2026-12-28  
+> **來源**: [safishamsi/graphify](https://github.com/safishamsi/graphify)  
+> **授權**: Apache 2.0
+
+### 摘要
+
+Graphify 是一個開源的程式碼知識圖譜工具，可將專案程式碼轉化為可查詢的知識圖譜（knowledge graph）。透過圖譜分析，開發者可以追蹤相依關係、理解元件如何連接，並讓編碼代理（coding agent）在不同會話間共享上下文。
+
+核心特色：
+- **完全本地解析**: 程式碼使用 tree-sitter AST 解析，無需 LLM，資料不離機
+- **可查詢的圖譜**: 非向量索引，是真正的圖結構，可追蹤路徑
+- **信心標籤**: 每個邊（edge）標記為 `EXTRACTED`（來源明確）或 `INFERRED`（推論得出）
+- **零 LLM 信託**: 程式碼分析零 LLM 調用，僅文件/媒體分析才會調用 API
+
+### 環境需求 (Prerequisites)
+
+#### 核心需求
+
+| 需求 | 最低版本 | 檢查命令 | 安裝方式 |
+|------|----------|----------|----------|
+| Python | 3.11.5–3.14 | `python --version` | [python.org](https://www.python.org/downloads/) |
+| uv（推薦） | 任意 | `uv --version` | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
+| pipx（替代方案） | 任意 | `pipx --version` | `pip install pipx` |
+
+#### 平台快速安裝
+
+- **macOS（Homebrew）**:
+  ```bash
+  brew install python@3.12 uv
+  ```
+
+- **Windows**:
+  ```powershell
+  winget install astral-sh.uv
+  ```
+
+- **Ubuntu/Debian**:
+  ```bash
+  # 使用 uv（管理自己的 Python）
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  
+  # 或使用系統 Python + pipx
+  sudo apt install python3 python3-pip pipx
+  ```
+
+> [!IMPORTANT]
+> 官方 PyPI 套件為 `graphifyy`（雙 y 拼寫）。其他 `graphify*` 套件非官方。CLI 命令為 `graphify`。
+
+### 安裝步驟 (Installation)
+
+#### 方法一：推薦方式（uv tool）
+
+```bash
+uv tool install graphifyy
+```
+
+若安裝後找不到 `graphify` 命令，執行：
+```bash
+uv tool update-shell
+```
+
+#### 方法二：替代方式
+
+```bash
+pipx install graphifyy
+## 或
+pip install graphifyy
+```
+
+#### 設定助理技能
+
+安裝 CLI 後，執行一次設定：
+
+```bash
+## 預設設定 Claude Code
+graphify install
+
+## 設定其他助理
+graphify cursor install              # Cursor
+graphify install --platform codex    # Codex（使用 $graphify 而非 /graphify）
+graphify install --platform pi       # Pi coding agent
+```
+
+#### 專案層級安裝（可選）
+
+將技能安裝到當前專案而非使用者設定檔：
+
+```bash
+graphify install --project
+graphify install --project --platform codex
+```
+
+專案層級安裝會寫入：
+- `.claude/skills/graphify/SKILL.md`（Claude Code）
+- `.agents/skills/graphify/SKILL.md`（通用 Agent Skills）
+- 加上 `references/` 側車檔案（按需載入）
+
+> [!TIP]
+> 遇到 `command not found`、pip 問題、PowerShell 引用、uvx 使用、Git hook PATH 問題？見 [安裝](https://docs.graphify.com/installation) 與 [疑難排解](https://docs.graphify.com/troubleshooting)。
+
+### 使用步驟 (Usage)
+
+#### 建立知識圖譜
+
+在 AI 編碼助理中輸入：
+
+```
+/graphify .
+```
+
+或指定目錄：
+
+```
+/graphify ./docs
+```
+
+#### 輸出檔案
+
+執行後會生成三個檔案：
+
+```
+graphify-out/
+├── graph.html      # 互動式圖譜（可在瀏覽器開啟）
+├── GRAPH_REPORT.md # 重點摘要：關鍵概念、驚人連接、建議問題
+└── graph.json      # 完整圖譜（隨時查詢，無需重讀檔案）
+```
+
+#### 常見指令
+
+```bash
+/graphify .                        # 建立當前目錄的圖譜
+/graphify ./docs --update          # 僅重新提取已變更的檔案
+/graphify . --cluster-only         # 僅重執行社群分群（不需重提取）
+/graphify . --cluster-only --resolution 1.5      # 更細緻的子系統分群
+/graphify . --cluster-only --exclude-hubs 99     # 從最連結元件排名中排除實用超級節點
+/graphify . --no-viz               # 跳過 HTML，僅生成報告 + JSON
+/graphify . --wiki                 # 從圖譜建立 Markdown Wiki
+graphify export callflow-html      # 產生 Mermaid 架構/呼叫流程 HTML
+```
+
+### 圖譜查詢命令
+
+#### 解釋概念
+
+```bash
+graphify explain "APIRouter"
+```
+
+**範例輸出**：
+```
+Node: APIRouter
+  Source:    routing.py L2210
+  Community: 2
+  Degree:    47
+
+Connections (47):
+  --> RequestValidationError [uses] [INFERRED]
+  --> Dependant [uses] [INFERRED]
+  --> .get() [method] [EXTRACTED]
+  <-- __init__.py [imports] [EXTRACTED]
+  ...
+```
+
+#### 追蹤路徑
+
+```bash
+graphify path "FastAPI" "ModelField"
+```
+
+**範例輸出**：
+```
+Shortest path (3 hops):
+  FastAPI --uses--> DefaultPlaceholder <--references-- get_request_handler() --references--> ModelField
+```
+
+#### 查詢問題
+
+```bash
+graphify query "<問題>"
+```
+
+返回針對自然語言問題的範圍化子圖（scoped subgraph）。
+
+### 技術原理
+
+#### 三階段處理流程 (Three Passes)
+
+##### Pass 1：程式碼結構（免費，無需 API 調用）
+
+- 使用 **tree-sitter** 解析程式碼檔案
+- 提取類別、函數、匯入、呼叫圖、內聯註解
+- **完全本地執行，無 LLM 參與**
+- 支援約 40 種語言：
+  - 33 種使用 tree-sitter 文法解析
+  - 8 種使用內建解析器（Dart, Apex, COBOL, Razor, Blade, Liquid, Pascal, Robot Framework）
+  - 部分語言需額外套件（如 `pip install "graphifyy[sql]"`）
+
+**SQL 特殊處理**：表、視圖、外鍵、JOIN 關係以確定性方式提取
+
+**Shopify 主題處理**：JSON 模板、區段群組、`config/settings_data.json` 與區段及主題區塊連結
+
+##### Pass 2：影音檔案（本地，無需 API 調用）
+
+- 使用 **faster-whisper** 進行轉錄
+- 轉錄提示以頂部「神節點」（god nodes，最連結的概念）為種子，聚焦於領域
+- 轉錄內容會快取，重複執行時跳過已處理檔案
+
+##### Pass 3：文件、論文、影像（LLM 子代理，消耗 Token）
+
+- 助理的子代理（或透過 `graphify extract --backend` 指定模型）並行處理 Markdown、PDF、影像、轉錄檔
+- 支援模型：Gemini, Kimi, OpenAI, DeepSeek, Ollama 等
+- 每個子代理讀取一批檔案，輸出 JSON 片段（節點、邊、群組關係）
+- 片段合併為單一圖譜
+
+**注意**：若語料僅含程式碼，Pass 3 完全跳過；語義提取僅用於文件、論文、影像和轉錄。
+
+#### 社群檢測（Community Detection）
+
+使用 **Leiden 演算法** 進行圖分群（clustering）：
+
+- 依據邊密度將節點分組
+- 連結密集的節點歸入同一社群
+- **無需嵌入（embeddings）**：語義相似度邊已在圖中，直接影響社群形狀
+
+#### 信心標籤（Confidence Tagging）
+
+每個關係標記為三種標籤之一：
+
+| 標籤 | 含義 |
+|------|------|
+| `EXTRACTED` | 直接在來源中找到（如函數呼叫、匯入） |
+| `INFERRED` | 模型做出的合理推論，附有 `confidence_score` (0.0–1.0) |
+| `AMBIGUOUS` | 不確定——在報告中標記供人工審查 |
+
+**信心分數 rubric**：
+- `0.95` — 幾乎確定（明確的跨檔案引用，單一合理目標）
+- `0.85` — 強烈證據（命名 + 上下文對齊）
+- `0.75` — 合理（情境明確但非明確）
+- `0.65` — 薄弱（僅命名相似度）
+- `0.55` — 猜測性
+
+> `EXTRACTED` 邊的信心分數為 1.0。
+
+#### 並行提取（Parallel Extraction）
+
+- 程式碼檔案使用 `ProcessPoolExecutor` 並行提取，繞過 GIL 實現真正的多工處理
+- 文件/論文/影像批次作為並行 LLM 子代理分派
+- 在 84 個程式碼檔案的語料上，並行 AST 提取比序執行快約 **1.66 倍**
+
+#### SHA256 快取
+
+- 每個提取的檔案以內容雜湊值（hash）作為指紋
+- 重複執行時跳過未變更檔案，僅處理新或修改的檔案
+- 快取位於 `graphify-out/cache/`
+
+#### 圖譜格式
+
+`graph.json` 使用 NetworkX 的節點 - 邊格式：
+
+**節點欄位**：
+- `id` — 穩定識別碼
+- `label` — 人讀名稱
+- `file_type` — `code`, `document`, `paper`, `image`, `rationale`, `concept`
+- `source_file` — 來源檔案
+
+**邊欄位**：
+- `source`, `target` — 節點 ID
+- `relation` — 動詞片語（如 `calls`, `imports`, `implements`, `semantically_similar_to`）
+- `confidence` — `EXTRACTED`, `INFERRED`, 或 `AMBIGUOUS`
+- `confidence_score` — 浮點數（僅 `INFERRED`）
+- `source_file` — 關係發現位置
+- `also_seen` — 選填；同一關係多次發現時，保留最高信心副本，並列出其他副本的資訊
+
+### 效能基準（Benchmarks）
+
+| 基準測試 | 指標 | graphify | 其他系統 |
+|----------|------|----------|----------|
+| LOCOMO (n=300) | recall@10 | **0.497** | mem0 0.048, supermemory 0.149 |
+| LOCOMO (n=300) | QA accuracy | 45.3% | supermemory 49.7%, mem0 27.3% |
+| LongMemEval-S (n=50) | QA accuracy | **76%** | 與 dense RAG 並列 |
+| ERPNext cross-tool (n=6) | 關鍵事實覆蓋率 | **82.0%** | grep/read baseline 70.8% |
+| 圖譜建立 | LLM 信託 | **0** | 大多數系統為每 Token 計費 |
+
+> 所有系統在同一基準測試套件上運行，由裁判盲測評級（90.6% 一致率，Cohen's kappa 0.81）。完整表、程式碼智慧結果與重現命令見 [BENCHMARKS.md](https://github.com/Graphify-Labs/graphify/blob/v8/BENCHMARKS.md)。
+
+#### Token 節省
+
+- 混合語料（Karpathy 儲存庫 + 5 篇論文 + 4 張影像，52 個檔案）：每查詢 **71.5 倍** 更少 Token
+- 圖譜建立消耗 Token，後續查詢讀取壓縮圖譜而非原始檔案
+- 52 個檔案時節省效果顯著；6 個檔案時主要價值在結構清晰性而非壓縮
+
+### 可處理的檔案類型
+
+- **程式碼**：~40 種語言（含 Python, JavaScript, TypeScript, Java, Go, Rust, C++, C#, Ruby, PHP 等）
+- **文件**：Markdown, PDF
+- **影像**：JPG, PNG, GIF, WebP, BMP
+- **影音**：透過 faster-whisper + yt-dlp 轉錄
+
+完整清單見 [Supported Inputs](https://docs.graphify.com/concepts/supported-inputs)。
+
+#### 可選額外套件（Optional Extras）
+
+| 額外套件 | 功能 | 安裝命令 |
+|----------|------|----------|
+| `pdf` | PDF 提取 | `uv tool install "graphifyy[pdf]"` |
+| `office` | `.docx` 與 `.xlsx` 支援 | `uv tool install "graphifyy[office]"` |
+| `google` | Google Sheets 渲染 | `uv tool install "graphifyy[google]"` |
+| `video` | 影音轉錄 | `uv tool install "graphifyy[video]"` |
+| `mcp` | MCP stdio 伺服器 | `uv tool install "graphifyy[mcp]"` |
+| `watch` | 檔案變更自動重建 | `uv tool install "graphifyy[watch]"` |
+| `neo4j` | Neo4j 推送支援 | `uv tool install "graphifyy[neo4j]"` |
+| `falkordb` | FalkorDB 推送支援 | `uv tool install "graphifyy[falkordb]"` |
+| `svg` | SVG 圖譜輸出 | `uv tool install "graphifyy[svg]"` |
+| `leiden` | Leiden 社群檢測 | `uv tool install "graphifyy[leiden]"` |
+| `ollama` | Ollama 本地推理 | `uv tool install "graphifyy[ollama]"` |
+| `openai` | OpenAI / OpenAI 相容 API | `uv tool install "graphifyy[openai]"` |
+| `gemini` | Google Gemini API | `uv tool install "graphifyy[gemini]"` |
+| `anthropic` | Anthropic Claude API | `uv tool install "graphifyy[anthropic]"` |
+| `bedrock` | AWS Bedrock（使用 IAM） | `uv tool install "graphifyy[bedrock]"` |
+| `azure` | Azure OpenAI Service | `uv tool install "graphifyy[openai]"` |
+| `sql` | SQL 架構提取 | `uv tool install "graphifyy[sql]"` |
+| `postgres` | 即時 PostgreSQL 內省 | `uv tool install "graphifyy[postgres]"` |
+| `dm` | BYOND DreamMaker `.dm`/`.dme` AST 提取 | `uv tool install "graphifyy[dm]"` |
+| `terraform` | Terraform / HCL 提取 | `uv tool install "graphifyy[terraform]"` |
+| `pascal` | Pascal / Delphi 提取 | `uv tool install "graphifyy[pascal]"` |
+| `ocaml` | OCaml 提取 | `uv tool install "graphifyy[ocaml]"` |
+| `commonlisp` | Common Lisp 提取 | `uv tool install "graphifyy[commonlisp]"` |
+| `robot` | Robot Framework 提取 | `uv tool install "graphifyy[robot]"` |
+| `chinese` | 中文查詢分詞（jieba） | `uv tool install "graphifyy[chinese]"` |
+| `all` | 全部功能 | `uv tool install "graphifyy[all]"` |
+
+### 支援的 AI 助理平台（20+）
+
+| 平台 | 安裝命令 |
+|------|----------|
+| Claude Code（Linux/Mac） | `graphify install` |
+| Claude Code（Windows） | `graphify install`（自動偵測）或 `graphify install --platform windows` |
+| CodeBuddy | `graphify install --platform codebuddy` |
+| Codex | `graphify install --platform codex`（使用 `$graphify`） |
+| OpenCode | `graphify install --platform opencode` |
+| Kilo Code | `graphify install --platform kilo` |
+| GitHub Copilot CLI | `graphify install --platform copilot` |
+| VS Code Copilot Chat | `graphify vscode install` |
+| Aider | `graphify install --platform aider` |
+| OpenClaw | `graphify install --platform claw` |
+| Factory Droid | `graphify install --platform droid` |
+| Trae | `graphify install --platform trae` |
+| Trae CN | `graphify install --platform trae-cn` |
+| Gemini CLI | `graphify install --platform gemini` |
+| Hermes | `graphify install --platform hermes` |
+| Kimi Code | `graphify install --platform kimi` |
+| MiniMax Code | `graphify install --platform minimax` |
+| Amp | `graphify amp install` |
+| Agent Skills（跨框架） | `graphify install --platform agents`（別名 `--platform skills`） |
+| Kiro IDE/CLI | `graphify kiro install` |
+| Pi coding agent | `graphify install --platform pi`，加上 `graphify pi guard install` 用於原生防護 |
+| Cursor | `graphify cursor install` |
+| Devin CLI | `graphify devin install` |
+| Google Antigravity | `graphify antigravity install` |
+
+> [!NOTE]
+> Codex 用戶還需在 `~/.codex/config.toml` 的 `[features]` 下設定 `multi_agent = true` 以支援並行提取。
+
+### 疑難排解（Troubleshooting）
+
+#### 常見問題
+
+1. **找不到 `graphify` 命令**：
+   - 檢查是否使用 `uv tool install graphifyy` 而非 `uvx graphifyy`
+   - 執行 `uv tool update-shell`
+   - 確保 `uv` 的 bin 目錄在 PATH 中
+
+2. **pip 在 macOS/Windows 上的問題**：
+   - 使用 `uv tool install graphifyy` 替代
+   - 或安裝 `pipx` 後使用 `pipx install graphifyy`
+
+3. **PowerShell 引用問題**：
+   - 使用雙引號包圍命令
+   - 或改用 `winget install` 安裝 uv
+
+4. **專案層級安裝**：
+   - 使用 `graphify install --project`
+   - 確認 `.claude/skills/` 或 `.agents/skills/` 目錄權限
+
+#### 移除安裝
+
+```bash
+## 移除所有平台的安裝
+graphify uninstall
+
+## 同時刪除輸出目錄
+graphify uninstall --purge
+
+## 移除特定平台
+graphify claude uninstall
+```
+
+### 驗證步驟（Validation）
+
+#### 1. 安裝驗證
+
+```bash
+graphify --version
+## 或
+graphify --help
+```
+
+預期輸出應包含版本資訊與命令說明。
+
+#### 2. 助理技能驗證
+
+執行 `graphify install` 後，檢查是否生成對應平台技能檔案：
+
+```bash
+## Claude Code
+ls -la .claude/skills/graphify/
+
+## 通用 Agent Skills
+ls -la .agents/skills/graphify/
+```
+
+#### 3. 圖譜建立驗證
+
+在 AI 助理中執行 `/graphify .` 後，檢查是否生成輸出：
+
+```bash
+ls -la graphify-out/
+## 預期看到：
+## - graph.html
+## - GRAPH_REPORT.md
+## - graph.json
+```
+
+#### 4. 圖譜內容驗證
+
+檢查 `graph.json` 結構：
+
+```bash
+## 查看節點數量
+jq '.nodes | length' graphify-out/graph.json
+
+## 查看邊數量
+jq '.edges | length' graphify-out/graph.json
+
+## 查看社群資訊
+jq '.graph["communities"]' graphify-out/graph.json
+
+## 查看 schema 版本
+jq '.graph.schema_version' graphify-out/graph.json
+
+## 查看 Graphify 版本
+jq '.graph.graphify_version' graphify-out/graph.json
+```
+
+#### 5. 查詢功能驗證
+
+在終端機測試查詢命令：
+
+```bash
+## 解釋概念
+graphify explain "MainClass"
+
+## 追蹤路徑
+graphify path "ModuleA" "ModuleB"
+
+## 查詢問題
+graphify query "什麼是 main 函數？"
+```
+
+#### 6. HTML 圖譜驗證
+
+在瀏覽器開啟 `graphify-out/graph.html`：
+- 確認圖譜可互動（點擊節點、過濾、搜尋）
+- 確認節點顏色代表不同子系統
+- 確認社群分群正確顯示
+
+### 參考文檔
+
+- [官方文件](https://docs.graphify.com)
+  - [快速開始](https://docs.graphify.com/quickstart)
+  - [CLI 參考](https://docs.graphify.com/reference/overview)
+  - [問更好的圖譜問題](https://docs.graphify.com/guides/querying)
+  - [配置](https://docs.graphify.com/reference/configuration)
+  - [支援的輸入](https://docs.graphify.com/concepts/supported-inputs)
+  - [團隊工作流程](https://docs.graphify.com/guides/team-workflows)
+  - [PR 審查](https://docs.graphify.com/guides/pull-requests)
+  - [疑難排解](https://docs.graphify.com/troubleshooting)
+  - [運作原理](https://docs.graphify.com/concepts/architecture)
+
+- [GitHub 儲存庫](https://github.com/Graphify-Labs/graphify)
+- [網站](https://graphify.com)
+
+### 參考網址
+
+1. [Graphify GitHub 官方儲存庫](https://github.com/Graphify-Labs/graphify)
+2. [Graphify 官方文件](https://docs.graphify.com)
+3. [Leiden 演算法原文](https://www.nature.com/articles/s41598-019-41695-z)
+4. [Tree-sitter 官方文件](https://tree-sitter.github.io/tree-sitter/)
+
+### 更新記錄
+
+- **2026-12-28**: 初始版本，基於 [safishamsi/graphify](https://github.com/safishamsi/graphify) v8
+
+*本報告根據 Graphify Labs 官方文件與 GitHub 儲存庫內容整理，所有資訊均可追溯至原始來源。*
