@@ -311,3 +311,13 @@ end legend
 - VC = Venture Capital（風險投資）
 
 這兩者都是私募投資機構，會投資於未上市的公司或企業。
+
+## 2025-12-29
+
+| Abbreviation | Full Form | 中文 | Reference | Domain |
+|--------------|-----------|------|-----------|--------|
+| OOC | Out of Control | 超出管制界限 / 統計失控 | 製程預警：指量測資料超出統計管制上下限（UCL / LCL）或觸發異常規則（如連續上升）。代表機臺或製程不穩定，但產品通常仍在合格規格內。| #製造 #品管 #QC/SPC |
+| OOS | Out of Specification | 超出規格界限 / 偏離規格 | 產品不合格：指單一量測值超出客戶或設計訂定的規格上下限（USL / LSL）。代表已經產出不良品，必須立即扣留（Hold）並進行重工或報廢判定。| #製造 #品管 #QC/SPC |
+| OOB | Out of Box <br/> Out of Boundary | 開箱檢驗 <br/> (或 超出邊界) | 出貨前抽檢：在電子與組裝廠的出貨品管（OQC）中，指站在客戶立場將已包裝好的成品重新拆箱，依抽樣計畫（AQL）檢查外觀、功能與配件是否符合出貨標準。<br/> (註：若用於軟體或引數設定，則常指超出系統預設邊界) | #製造 #品管 #QC/SPC |
+
+- https://share.google/aimode/xNezE41zwVJEuBUM8
