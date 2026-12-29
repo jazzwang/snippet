@@ -716,3 +716,26 @@ graphify query "什麼是 main 函數？"
 - **2026-12-28**: 初始版本，基於 [safishamsi/graphify](https://github.com/safishamsi/graphify) v8
 
 *本報告根據 Graphify Labs 官方文件與 GitHub 儲存庫內容整理，所有資訊均可追溯至原始來源。*
+
+## 2026-12-29
+
+### 狀況： `uv tool` 跟 `pip install` 都安裝失敗
+
+> [!TIP]
+> 我可以怎麼解決 `uv tool install graphify` 跟 `pip install graphify` 遇到的這個錯誤訊息？
+> ```
+> building 'tree_sitter._binding' extension error: Microsoft Visual C++ 14.0 or greater is required. 
+> Get it with "Microsoft C++ Build Tools": https://visualstudio.microsoft.com/visual-cpp-build-tools/
+> ```
+
+- 參考： https://share.google/aimode/H6TvKsgVsDObDWWco
+
+> [!NOTE]
+> **最快的解法是改用 Python 3.12（或 3.13）安裝官方套件名稱** [graphifyy](https://www.piwheels.org/project/graphifyy/)**（字尾有兩個 `y`）**，讓 `uv` 直接抓預先編譯好的 Windows wheel，完全不用裝數 GB 的 C++ 編譯器。 [[1](https://github.com/Graphify-Labs/graphify/blob/v8/docs/translations/README.zh-TW.md)]
+>
+> 出現 `building 'tree_sitter._binding' extension` 錯誤，代表目前的 Python 版本（例如較新的 Python 3.15 或 free-threaded 版本）在安裝對應的 `tree-sitter` 版本時找不到預編譯 wheel，只好改從原始碼本機編譯，但 Windows 預設沒有 MSVC C++ 編譯器。另外也要確認套件名稱：Graphify 官方在 PyPI 上的套件名稱是 **`graphifyy`**，CLI 指令才是 `graphify`
+
+- 解法：
+  ```bash
+  uv tool install --python 3.12 graphifyy
+  ```
